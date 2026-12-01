@@ -23,6 +23,8 @@ import NewPasswordScreen from './src/screens/NewPasswordScreen';
 import IncomeScreen from './src/screens/IncomeScreen';
 import ExpenseScreen from './src/screens/ExpenseScreen';
 import TransactionScreen from './src/screens/TransactionScreen';
+import CategoryDetailScreen from './src/screens/CategoryDetailScreen';
+import AddExpenseScreen from './src/screens/AddExpenseScreen';
 
 type RouteName =
   | AppTabKey
@@ -37,7 +39,11 @@ type RouteName =
   | 'Notification'
   | 'AccountBalance'
   | 'Income'
-  | 'Expense';
+  | 'Expense'
+  | 'Food'
+  | 'Transport'
+  | 'Groceries'
+  | 'AddExpense';
 
 type PeriodFilter = 'Daily' | 'Weekly' | 'Monthly';
 
@@ -95,8 +101,8 @@ const HOME_TRANSACTIONS: HomeTx[] = [
   },
 ];
 
-// Жаңа экрандар 'Dashboard' және 'Transaction' деп шақырады,
-// ал осы жобада олар 'Home' және 'Transactions' деп аталады
+// Новые экраны вызывают 'Dashboard' и 'Transaction',
+// а в этом проекте они называются 'Home' и 'Transactions'
 const ROUTE_ALIASES: Record<string, string> = {
   Dashboard: 'Home',
   Transaction: 'Transactions',
@@ -107,10 +113,17 @@ export default function App() {
   const [history, setHistory] = useState<RouteName[]>(['Launch']);
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodKey>('Weekly');
   const [homeFilter, setHomeFilter] = useState<PeriodFilter>('Monthly');
+  const [selectedCategory, setSelectedCategory] = useState<string>('Food');
 
-  const navigate = (routeName: string, params?: { initialPeriod?: PeriodKey }) => {
+  const navigate = (
+    routeName: string,
+    params?: { initialPeriod?: PeriodKey; category?: string }
+  ) => {
     if (params?.initialPeriod) {
       setSelectedPeriod(params.initialPeriod);
+    }
+    if (params?.category) {
+      setSelectedCategory(params.category);
     }
     const target = ((ROUTE_ALIASES[routeName] ?? routeName) as RouteName) || 'Home';
     setHistory((prev) => [...prev, target]);
@@ -162,7 +175,13 @@ export default function App() {
     case 'Calendar':
       return <CalendarScreen navigation={navigation} onNavigate={navigate} />;
     case 'Categories':
-      return <CategoriesScreen navigation={navigation} onNavigate={navigate} />;
+      return <CategoriesScreen navigation={navigation} />;
+    case 'Food':
+    case 'Transport':
+    case 'Groceries':
+      return <CategoryDetailScreen category={currentRoute} navigation={navigation} />;
+    case 'AddExpense':
+      return <AddExpenseScreen category={selectedCategory} navigation={navigation} />;
     case 'Transactions':
       return <TransactionScreen navigation={navigation} />;
     case 'Income':
