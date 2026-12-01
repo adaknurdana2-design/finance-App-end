@@ -11,7 +11,6 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import AnalysisScreen, { AppTabKey, PeriodKey } from './src/screens/AnalysisScreen';
 import SearchScreen from './src/screens/SearchScreen';
 import CalendarScreen from './src/screens/CalendarScreen';
-import TransactionScreen from './src/screens/TransactionScreen';
 import NotificationScreen from './src/screens/NotificationScreen';
 import AccountBalanceScreen from './src/screens/AccountBalanceScreen';
 import CategoriesScreen from './src/screens/CategoriesScreen';
@@ -21,6 +20,9 @@ import SignUpScreen from './src/screens/SignUpScreen';
 import ForgotPasswordScreen from './src/screens/ForgotPasswordScreen';
 import SecurityPinScreen from './src/screens/SecurityPinScreen';
 import NewPasswordScreen from './src/screens/NewPasswordScreen';
+import IncomeScreen from './src/screens/IncomeScreen';
+import ExpenseScreen from './src/screens/ExpenseScreen';
+import TransactionScreen from './src/screens/TransactionScreen';
 
 type RouteName =
   | AppTabKey
@@ -33,7 +35,9 @@ type RouteName =
   | 'Search'
   | 'Calendar'
   | 'Notification'
-  | 'AccountBalance';
+  | 'AccountBalance'
+  | 'Income'
+  | 'Expense';
 
 type PeriodFilter = 'Daily' | 'Weekly' | 'Monthly';
 
@@ -91,6 +95,13 @@ const HOME_TRANSACTIONS: HomeTx[] = [
   },
 ];
 
+// Жаңа экрандар 'Dashboard' және 'Transaction' деп шақырады,
+// ал осы жобада олар 'Home' және 'Transactions' деп аталады
+const ROUTE_ALIASES: Record<string, string> = {
+  Dashboard: 'Home',
+  Transaction: 'Transactions',
+};
+
 export default function App() {
   const [currentRoute, setCurrentRoute] = useState<RouteName>('Launch');
   const [history, setHistory] = useState<RouteName[]>(['Launch']);
@@ -101,7 +112,7 @@ export default function App() {
     if (params?.initialPeriod) {
       setSelectedPeriod(params.initialPeriod);
     }
-    const target = (routeName as RouteName) || 'Home';
+    const target = ((ROUTE_ALIASES[routeName] ?? routeName) as RouteName) || 'Home';
     setHistory((prev) => [...prev, target]);
     setCurrentRoute(target);
   };
@@ -154,6 +165,10 @@ export default function App() {
       return <CategoriesScreen navigation={navigation} onNavigate={navigate} />;
     case 'Transactions':
       return <TransactionScreen navigation={navigation} />;
+    case 'Income':
+      return <IncomeScreen navigation={navigation} />;
+    case 'Expense':
+      return <ExpenseScreen navigation={navigation} />;
     case 'Notification':
       return <NotificationScreen navigation={navigation} />;
     case 'AccountBalance':
